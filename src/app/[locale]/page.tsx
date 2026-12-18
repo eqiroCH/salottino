@@ -29,6 +29,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         
         {/* Content */}
         <div className="relative z-10 text-center text-white px-4 md:px-6 max-w-4xl mx-auto">
+          {/* Saison-Hinweis Panettone (nach Weihnachten entfernen) */}
+          <Link
+            href={`/${locale}/panettone`}
+            className="fade-in-up inline-flex items-center gap-2 bg-accent text-white text-xs md:text-sm font-medium px-4 py-2 rounded-full mb-6 md:mb-8 hover:bg-accent/90 transition-colors"
+          >
+            🎄 {locale === 'de' ? 'Panettone jetzt reservieren' : 'Prenota il Panettone'}
+            <ArrowRight className="w-3 h-3 md:w-4 md:h-4" />
+          </Link>
           <p className="fade-in-up text-xs md:text-sm tracking-[0.35em] uppercase text-white/70 mb-4 md:mb-8 font-light">
             Italienische Spezialitäten · Horgen
           </p>
@@ -64,6 +72,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
+
+      {/* ══════════════════════════════════════════════════════════════════
+          SAISON - Panettone-Banner (nach Weihnachten wieder entfernen)
+      ══════════════════════════════════════════════════════════════════ */}
+      <Link href={`/${locale}/panettone`} className="group block bg-accent text-white">
+        <div className="container px-6 py-4 md:py-5 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-4 text-center">
+          <span className="font-display text-xl md:text-2xl">
+            {locale === 'de' ? 'Panettone ist da!' : 'È arrivato il Panettone!'}
+          </span>
+          <span className="text-sm md:text-base text-white/90 inline-flex items-center gap-2">
+            {locale === 'de' ? 'Jetzt per WhatsApp reservieren' : 'Prenota ora su WhatsApp'}
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </span>
+        </div>
+      </Link>
 
       {/* ══════════════════════════════════════════════════════════════════
           INTRO - Elegant text section

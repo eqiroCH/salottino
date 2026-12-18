@@ -32,6 +32,7 @@ export default function Header({ locale }: { locale: string }) {
   
   const navItems = [
     { href: '/spezialitaeten', label: t('specialties') },
+    { href: '/panettone', label: t('panettone') },
     { href: '/geschenkkoerbe', label: t('gifts') },
     { href: '/apero-catering', label: t('catering') },
     { href: '/ueber-uns', label: t('about') },

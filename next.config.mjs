@@ -4,7 +4,10 @@ const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    // any other config
+    // Kurzlink für Instagram-/WhatsApp-Stories: salottino.ch/panettone
+    async redirects() {
+        return [{ source: '/panettone', destination: '/de/panettone', permanent: false }];
+    },
 };
 
 export default withNextIntl(nextConfig);

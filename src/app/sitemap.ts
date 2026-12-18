@@ -3,7 +3,7 @@ import { MetadataRoute } from 'next';
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://salottino.ch';
   const locales = ['de', 'it'];
-  const routes = ['', '/spezialitaeten', '/geschenkkoerbe', '/apero-catering', '/ueber-uns', '/kontakt', '/news'];
+  const routes = ['', '/spezialitaeten', '/panettone', '/geschenkkoerbe', '/apero-catering', '/ueber-uns', '/kontakt', '/news'];
   
   // Generate sitemap for all routes and locales
   const entries: MetadataRoute.Sitemap = [];
