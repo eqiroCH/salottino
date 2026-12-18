@@ -1,13 +1,14 @@
 import { Metadata } from 'next';
 import PanettoneReservation from '@/components/panettone/PanettoneReservation';
+import { panettoneSeason } from '@/content/panettone';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const de = locale === 'de';
-  const title = de ? 'Panettone reservieren | Salottino' : 'Prenota il Panettone | Salottino';
+  const title = de ? 'Panettone vorbestellen | Salottino' : 'Prenota il Panettone | Salottino';
   const description = de
-    ? 'Echter italienischer Panettone bei Salottino in Horgen. Jetzt per WhatsApp reservieren und im Laden abholen.'
-    : 'Vero panettone italiano da Salottino a Horgen. Prenota ora su WhatsApp e ritira in negozio.';
+    ? 'Panettone von De Vivo, Tiri und Boella bei Salottino in Horgen. Jetzt per WhatsApp vorbestellen und im Laden abholen.'
+    : 'Panettone De Vivo, Tiri e Boella da Salottino a Horgen. Prenota su WhatsApp e ritira in negozio.';
   return { title, description, openGraph: { title, description } };
 }
 
@@ -17,12 +18,12 @@ export default async function PanettonePage({ params }: { params: Promise<{ loca
 
   const steps = de
     ? [
-        ['Auswählen', 'Sorten und Anzahl wählen.'],
+        ['Auswählen', 'Marke, Sorte und Anzahl wählen.'],
         ['WhatsApp senden', 'Die Nachricht ist schon vorbereitet.'],
-        ['Abholen', 'Eva bestätigt – Sie holen im Laden ab.'],
+        ['Abholen', 'Eva bestätigt – Abholung im Laden.'],
       ]
     : [
-        ['Scegliere', 'Scelga gusti e quantità.'],
+        ['Scegliere', 'Scelga marca, gusto e quantità.'],
         ['Inviare su WhatsApp', 'Il messaggio è già pronto.'],
         ['Ritirare', 'Eva conferma – ritiro in negozio.'],
       ];
@@ -36,15 +37,17 @@ export default async function PanettonePage({ params }: { params: Promise<{ loca
         <div className="container px-6 relative">
           <div className="max-w-3xl mx-auto text-center">
             <p className="text-accent text-xs md:text-sm font-medium tracking-[0.3em] uppercase mb-4">
-              {de ? 'Natale 2026 · Nur für kurze Zeit' : 'Natale 2026 · Solo per poco tempo'}
+              {de
+                ? `Natale ${panettoneSeason.year} · Vorbestellung bis ${panettoneSeason.deadline.de}`
+                : `Natale ${panettoneSeason.year} · Prenotazioni fino a ${panettoneSeason.deadline.it}`}
             </p>
             <h1 className="font-display text-5xl md:text-7xl mb-6 leading-tight">
               Panettone
             </h1>
             <p className="text-base md:text-xl text-white/80 leading-relaxed max-w-2xl mx-auto font-light">
               {de
-                ? 'Der luftige Weihnachtskuchen aus Mailand – direkt aus kleinen italienischen Pasticcerie. Jetzt reservieren, bevor er weg ist.'
-                : 'Il soffice dolce natalizio milanese – direttamente da piccole pasticcerie italiane. Prenoti ora, prima che finisca.'}
+                ? 'Die schönsten Panettoni von De Vivo, Tiri und Boella – direkt aus italienischen Pasticcerie. Sichern Sie sich Ihren Panettone rechtzeitig.'
+                : 'I migliori panettoni di De Vivo, Tiri e Boella – direttamente da pasticcerie italiane. Prenoti il suo panettone in tempo.'}
             </p>
           </div>
         </div>

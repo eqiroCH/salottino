@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Minus, Plus } from 'lucide-react';
-import { panettoneOptions, panettonePickup, WHATSAPP_NUMBER } from '@/content/panettone';
+import { allVariants, panettoneBrands, panettoneSeason, WHATSAPP_NUMBER } from '@/content/panettone';
 import PanettoneIllustration from './PanettoneIllustration';
 import { cn } from '@/lib/utils';
 
@@ -19,87 +19,97 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
   const de = locale === 'de';
   const [qty, setQty] = useState<Record<string, number>>({});
   const [name, setName] = useState('');
-  const [pickup, setPickup] = useState('');
+  const [phone, setPhone] = useState('');
+  const [note, setNote] = useState('');
 
-  const selected = useMemo(
-    () => panettoneOptions.filter((p) => (qty[p.id] ?? 0) > 0),
-    [qty]
-  );
-  const total = selected.reduce((n, p) => n + qty[p.id], 0);
+  const selected = useMemo(() => allVariants.filter((v) => (qty[v.id] ?? 0) > 0), [qty]);
+  const total = selected.reduce((n, v) => n + qty[v.id], 0);
 
   const change = (id: string, delta: number) =>
     setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(50, (q[id] ?? 0) + delta)) }));
 
+  const label = (v: (typeof allVariants)[number]) =>
+    `${v.brand} ${de ? v.name.de : v.name.it}${v.weight ? ` (${v.weight})` : ''}`;
+
   function reserve() {
-    const lines = selected.map((p) => `• ${qty[p.id]}× ${p.name} (${p.weight})`).join('\n');
-    const date = pickup
-      ? new Date(pickup).toLocaleDateString(de ? 'de-CH' : 'it-CH', { weekday: 'short', day: 'numeric', month: 'long' })
-      : de ? 'noch offen' : 'da definire';
+    const lines = selected.map((v) => `• ${qty[v.id]}× ${label(v)}`).join('\n');
     const message = de
-      ? `Hallo Eva 🎄\n\nIch möchte gerne Panettone reservieren:\n\n${lines}\n\n*Name:* ${name || '-'}\n*Abholung:* ${date}\n\nVielen Dank!`
-      : `Ciao Eva 🎄\n\nVorrei prenotare dei panettoni:\n\n${lines}\n\n*Nome:* ${name || '-'}\n*Ritiro:* ${date}\n\nGrazie mille!`;
+      ? `Hallo Eva 🎄\n\nIch möchte gerne Panettone für Weihnachten ${panettoneSeason.year} vorbestellen:\n\n${lines}\n\n*Name:* ${name || '-'}\n*Telefon:* ${phone || '-'}${note ? `\n*Bemerkung:* ${note}` : ''}\n\nVielen Dank!`
+      : `Ciao Eva 🎄\n\nVorrei prenotare dei panettoni per Natale ${panettoneSeason.year}:\n\n${lines}\n\n*Nome:* ${name || '-'}\n*Telefono:* ${phone || '-'}${note ? `\n*Nota:* ${note}` : ''}\n\nGrazie mille!`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
   }
 
+  const inputCls =
+    'mt-1 w-full border border-input bg-background px-3 py-2 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-accent/50';
+
   return (
     <div className="grid lg:grid-cols-[1fr_360px] gap-8 lg:gap-12 items-start">
-      {/* Sorten */}
-      <div className="grid grid-cols-2 gap-3 md:gap-6">
-        {panettoneOptions.map((p) => {
-          const n = qty[p.id] ?? 0;
+      {/* Marken */}
+      <div className="space-y-6 md:space-y-8">
+        {panettoneBrands.map((b) => {
+          const count = b.variants.reduce((n, v) => n + (qty[v.id] ?? 0), 0);
           return (
             <div
-              key={p.id}
-              className={cn(
-                'card-elegant overflow-hidden flex flex-col',
-                n > 0 && 'border-accent shadow-lg'
-              )}
+              key={b.id}
+              className={cn('card-elegant overflow-hidden grid sm:grid-cols-[220px_1fr] md:grid-cols-[260px_1fr]', count > 0 && 'border-accent shadow-lg')}
             >
-              <div className="aspect-square relative bg-cream flex items-center justify-center">
-                {p.image ? (
-                  <Image src={p.image} alt={p.name} fill className="object-cover" />
+              <div className="relative bg-cream aspect-[16/9] sm:aspect-auto sm:min-h-full flex items-center justify-center">
+                {b.image ? (
+                  <Image src={b.image} alt={`Panettone ${b.name}`} fill className="object-cover" />
                 ) : (
-                  <PanettoneIllustration tint={p.tint} className="w-3/4 h-3/4" />
+                  <PanettoneIllustration tint={b.tint} band={b.band} className="h-40 sm:h-48 w-auto" />
                 )}
-                <div className="absolute top-2 right-2 md:top-4 md:right-4 bg-white/95 px-2 py-1 md:px-3 md:py-1.5">
-                  <span className="text-xs md:text-sm font-medium text-primary">{p.weight}</span>
-                </div>
-                {n > 0 && (
-                  <div className="absolute top-2 left-2 md:top-4 md:left-4 bg-accent text-white text-xs md:text-sm font-semibold w-7 h-7 md:w-9 md:h-9 rounded-full flex items-center justify-center">
-                    {n}
+                {count > 0 && (
+                  <div className="absolute top-3 left-3 bg-accent text-white text-sm font-semibold w-8 h-8 rounded-full flex items-center justify-center">
+                    {count}
                   </div>
                 )}
               </div>
 
-              <div className="p-3 md:p-6 flex flex-col flex-1">
-                <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-0.5 mb-2 md:mb-3">
-                  <h3 className="font-display text-base md:text-2xl text-primary leading-tight">{p.name}</h3>
-                  <span className="text-accent font-semibold text-xs md:text-sm whitespace-nowrap">{p.price}</span>
-                </div>
-                <p className="text-muted-foreground text-xs md:text-sm leading-relaxed mb-3 md:mb-5 hidden sm:block flex-1">
-                  {de ? p.description.de : p.description.it}
+              <div className="p-4 md:p-7">
+                <p className="text-accent text-[11px] md:text-xs font-medium tracking-[0.2em] uppercase mb-1">
+                  {de ? b.origin.de : b.origin.it}
                 </p>
+                <h3 className="font-display text-2xl md:text-3xl text-primary mb-2">{b.name}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed mb-4">{de ? b.description.de : b.description.it}</p>
 
-                <div className="mt-auto flex items-center justify-between border border-border rounded-lg">
-                  <button
-                    type="button"
-                    onClick={() => change(p.id, -1)}
-                    disabled={n === 0}
-                    className="p-2 md:p-3 text-primary disabled:opacity-30 hover:text-accent transition-colors"
-                    aria-label={de ? 'Weniger' : 'Meno'}
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                  <span className="font-medium text-primary tabular-nums">{n}</span>
-                  <button
-                    type="button"
-                    onClick={() => change(p.id, 1)}
-                    className="p-2 md:p-3 text-primary hover:text-accent transition-colors"
-                    aria-label={de ? 'Mehr' : 'Più'}
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                </div>
+                <ul className="divide-y divide-border/60 border-t border-border/60">
+                  {b.variants.map((v) => {
+                    const n = qty[v.id] ?? 0;
+                    return (
+                      <li key={v.id} className="flex items-center justify-between gap-3 py-2.5">
+                        <div className="min-w-0">
+                          <p className={cn('text-sm md:text-base', n > 0 ? 'text-primary font-medium' : 'text-foreground')}>
+                            {de ? v.name.de : v.name.it}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {[v.weight, v.price ?? (de ? 'Preis auf Anfrage' : 'Prezzo su richiesta')].filter(Boolean).join(' · ')}
+                          </p>
+                        </div>
+                        <div className="flex items-center shrink-0 border border-border rounded-lg">
+                          <button
+                            type="button"
+                            onClick={() => change(v.id, -1)}
+                            disabled={n === 0}
+                            className="p-2 text-primary disabled:opacity-30 hover:text-accent transition-colors"
+                            aria-label={de ? 'Weniger' : 'Meno'}
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <span className="w-6 text-center font-medium text-primary tabular-nums">{n}</span>
+                          <button
+                            type="button"
+                            onClick={() => change(v.id, 1)}
+                            className="p-2 text-primary hover:text-accent transition-colors"
+                            aria-label={de ? 'Mehr' : 'Più'}
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             </div>
           );
@@ -108,22 +118,17 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
 
       {/* Zusammenfassung */}
       <aside className="lg:sticky lg:top-28 bg-white border border-border/60 p-5 md:p-8">
-        <h3 className="font-display text-2xl text-primary mb-4">
-          {de ? 'Ihre Reservierung' : 'La sua prenotazione'}
-        </h3>
+        <h3 className="font-display text-2xl text-primary mb-4">{de ? 'Ihre Vorbestellung' : 'La sua prenotazione'}</h3>
 
         {selected.length === 0 ? (
           <p className="text-sm text-muted-foreground mb-6">
-            {de
-              ? 'Wählen Sie mit + Ihre Panettoni aus.'
-              : 'Scelga i suoi panettoni con +.'}
+            {de ? 'Wählen Sie mit + Ihre Panettoni aus.' : 'Scelga i suoi panettoni con +.'}
           </p>
         ) : (
           <ul className="text-sm text-foreground space-y-1.5 mb-6">
-            {selected.map((p) => (
-              <li key={p.id} className="flex justify-between gap-3">
-                <span>{qty[p.id]}× {p.name}</span>
-                <span className="text-muted-foreground whitespace-nowrap">{p.weight}</span>
+            {selected.map((v) => (
+              <li key={v.id}>
+                {qty[v.id]}× {label(v)}
               </li>
             ))}
           </ul>
@@ -132,22 +137,22 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
         <div className="space-y-3 mb-6">
           <label className="block">
             <span className="text-xs uppercase tracking-wider text-muted-foreground">{de ? 'Ihr Name' : 'Nome'}</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Max Muster"
-              className="mt-1 w-full border border-input bg-background px-3 py-2 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-accent/50"
-            />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Max Muster" className={inputCls} />
+          </label>
+          <label className="block">
+            <span className="text-xs uppercase tracking-wider text-muted-foreground">{de ? 'Telefon' : 'Telefono'}</span>
+            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+41 79 ..." className={inputCls} />
           </label>
           <label className="block">
             <span className="text-xs uppercase tracking-wider text-muted-foreground">
-              {de ? 'Gewünschte Abholung' : 'Ritiro desiderato'}
+              {de ? 'Bemerkung (optional)' : 'Nota (facoltativa)'}
             </span>
-            <input
-              type="date"
-              value={pickup}
-              onChange={(e) => setPickup(e.target.value)}
-              className="mt-1 w-full border border-input bg-background px-3 py-2 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-accent/50"
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={2}
+              placeholder={de ? 'z.B. andere Sorte, Geschenkverpackung …' : 'es. altro gusto, confezione regalo …'}
+              className={inputCls}
             />
           </label>
         </div>
@@ -159,14 +164,13 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
           className="w-full inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed text-white px-6 py-3.5 font-medium rounded-lg transition-all"
         >
           <WhatsAppIcon className="w-5 h-5" />
-          {de ? 'Per WhatsApp reservieren' : 'Prenota su WhatsApp'}
+          {de ? 'Per WhatsApp vorbestellen' : 'Prenota su WhatsApp'}
         </button>
 
         <p className="text-xs text-muted-foreground mt-4 leading-relaxed">
-          {de ? panettonePickup.de : panettonePickup.it}{' '}
           {de
-            ? 'Eva bestätigt Ihre Reservierung persönlich per WhatsApp. Bezahlt wird bei Abholung.'
-            : 'Eva conferma personalmente la prenotazione su WhatsApp. Pagamento al ritiro.'}
+            ? `Vorbestellung bis ${panettoneSeason.deadline.de}. Eva bestätigt Ihre Bestellung persönlich per WhatsApp – Abholung im Laden in Horgen, bezahlt wird bei Abholung.`
+            : `Prenotazioni fino a ${panettoneSeason.deadline.it}. Eva conferma personalmente su WhatsApp – ritiro in negozio a Horgen, pagamento al ritiro.`}
         </p>
       </aside>
     </div>

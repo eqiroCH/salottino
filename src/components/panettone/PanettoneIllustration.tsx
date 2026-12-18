@@ -1,5 +1,5 @@
 // Platzhalter-Illustration, bis echte Fotos vorhanden sind.
-export default function PanettoneIllustration({ tint = '#C8892E', className }: { tint?: string; className?: string }) {
+export default function PanettoneIllustration({ tint = '#C8892E', band = '#0EB4D5', className }: { tint?: string; band?: string; className?: string }) {
   return (
     <svg viewBox="0 0 200 200" className={className} aria-hidden="true">
       <ellipse cx="100" cy="172" rx="70" ry="8" fill="#552E0B" opacity="0.12" />
@@ -12,7 +12,7 @@ export default function PanettoneIllustration({ tint = '#C8892E', className }: {
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <path key={i} d={`M${52 + i * 16} 88 L${55 + i * 14.3} 168`} stroke="#552E0B" strokeOpacity="0.12" strokeWidth="2" />
       ))}
-      <rect x="44" y="112" width="112" height="16" fill="#0EB4D5" />
+      <rect x="44" y="112" width="112" height="16" fill={band} />
       <rect x="44" y="112" width="112" height="3" fill="#fff" opacity="0.4" />
     </svg>
   );

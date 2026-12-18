@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 import { cn } from '@/lib/utils';
+import { panettoneSeason } from '@/content/panettone';
 
 export default function Header({ locale }: { locale: string }) {
   const t = useTranslations('Navigation');
@@ -32,7 +33,7 @@ export default function Header({ locale }: { locale: string }) {
   
   const navItems = [
     { href: '/spezialitaeten', label: t('specialties') },
-    { href: '/panettone', label: t('panettone') },
+    ...(panettoneSeason.active ? [{ href: '/panettone', label: t('panettone') }] : []),
     { href: '/geschenkkoerbe', label: t('gifts') },
     { href: '/apero-catering', label: t('catering') },
     { href: '/ueber-uns', label: t('about') },
