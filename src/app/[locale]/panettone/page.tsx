@@ -7,8 +7,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const de = locale === 'de';
   const title = de ? 'Panettone vorbestellen | Salottino' : 'Prenota il Panettone | Salottino';
   const description = de
-    ? 'Panettone von De Vivo, Tiri und Boella bei Salottino in Horgen. Jetzt per WhatsApp vorbestellen und im Laden abholen.'
-    : 'Panettone De Vivo, Tiri e Boella da Salottino a Horgen. Prenota su WhatsApp e ritira in negozio.';
+    ? 'Panettone von De Vivo, Tiri und Boella bei Salottino. Jetzt per WhatsApp vorbestellen.'
+    : 'Panettone De Vivo, Tiri e Boella da Salottino. Prenota su WhatsApp.';
   return { title, description, openGraph: { title, description } };
 }
 
@@ -20,12 +20,12 @@ export default async function PanettonePage({ params }: { params: Promise<{ loca
     ? [
         ['Auswählen', 'Marke, Sorte und Anzahl wählen.'],
         ['WhatsApp senden', 'Die Nachricht ist schon vorbereitet.'],
-        ['Abholen', 'Eva bestätigt – Abholung im Laden.'],
+        ['Bestätigung', 'Eva meldet sich persönlich.'],
       ]
     : [
         ['Scegliere', 'Scelga marca, gusto e quantità.'],
         ['Inviare su WhatsApp', 'Il messaggio è già pronto.'],
-        ['Ritirare', 'Eva conferma – ritiro in negozio.'],
+        ['Conferma', 'Eva la contatterà personalmente.'],
       ];
 
   return (
@@ -46,8 +46,8 @@ export default async function PanettonePage({ params }: { params: Promise<{ loca
             </h1>
             <p className="text-base md:text-xl text-white/80 leading-relaxed max-w-2xl mx-auto font-light">
               {de
-                ? 'Die schönsten Panettoni von De Vivo, Tiri und Boella – direkt aus italienischen Pasticcerie. Sichern Sie sich Ihren Panettone rechtzeitig.'
-                : 'I migliori panettoni di De Vivo, Tiri e Boella – direttamente da pasticcerie italiane. Prenoti il suo panettone in tempo.'}
+                ? 'Damit Sie die wunderbaren Panettoni des Salottino nicht verpassen: De Vivo, Tiri und Boella – jetzt vorbestellen.'
+                : 'Per non perdere i meravigliosi panettoni del Salottino: De Vivo, Tiri e Boella – prenoti ora.'}
             </p>
           </div>
         </div>

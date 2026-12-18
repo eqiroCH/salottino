@@ -29,7 +29,7 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
     setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(50, (q[id] ?? 0) + delta)) }));
 
   const label = (v: (typeof allVariants)[number]) =>
-    `${v.brand} ${de ? v.name.de : v.name.it}${v.weight ? ` (${v.weight})` : ''}`;
+    `${v.brand} – ${de ? v.name.de : v.name.it}`;
 
   function reserve() {
     const lines = selected.map((v) => `• ${qty[v.id]}× ${label(v)}`).join('\n');
@@ -67,11 +67,7 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
               </div>
 
               <div className="p-4 md:p-7">
-                <p className="text-accent text-[11px] md:text-xs font-medium tracking-[0.2em] uppercase mb-1">
-                  {de ? b.origin.de : b.origin.it}
-                </p>
-                <h3 className="font-display text-2xl md:text-3xl text-primary mb-2">{b.name}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed mb-4">{de ? b.description.de : b.description.it}</p>
+                <h3 className="font-display text-2xl md:text-3xl text-primary mb-3">{b.name}</h3>
 
                 <ul className="divide-y divide-border/60 border-t border-border/60">
                   {b.variants.map((v) => {
@@ -81,9 +77,6 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
                         <div className="min-w-0">
                           <p className={cn('text-sm md:text-base', n > 0 ? 'text-primary font-medium' : 'text-foreground')}>
                             {de ? v.name.de : v.name.it}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {[v.weight, v.price ?? (de ? 'Preis auf Anfrage' : 'Prezzo su richiesta')].filter(Boolean).join(' · ')}
                           </p>
                         </div>
                         <div className="flex items-center shrink-0 border border-border rounded-lg">
@@ -151,7 +144,7 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={2}
-              placeholder={de ? 'z.B. andere Sorte, Geschenkverpackung …' : 'es. altro gusto, confezione regalo …'}
+              placeholder={de ? 'z.B. gewünschte Geschmacksrichtung …' : 'es. gusto desiderato …'}
               className={inputCls}
             />
           </label>
@@ -169,8 +162,8 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
 
         <p className="text-xs text-muted-foreground mt-4 leading-relaxed">
           {de
-            ? `Vorbestellung bis ${panettoneSeason.deadline.de}. Eva bestätigt Ihre Bestellung persönlich per WhatsApp – Abholung im Laden in Horgen, bezahlt wird bei Abholung.`
-            : `Prenotazioni fino a ${panettoneSeason.deadline.it}. Eva conferma personalmente su WhatsApp – ritiro in negozio a Horgen, pagamento al ritiro.`}
+            ? `Vorbestellung bis ${panettoneSeason.deadline.de}. Eva meldet sich persönlich per WhatsApp.`
+            : `Prenotazioni fino a ${panettoneSeason.deadline.it}. Eva la contatterà personalmente su WhatsApp.`}
         </p>
       </aside>
     </div>
