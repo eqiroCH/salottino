@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
+import { allowIndexing } from '@/lib/indexing';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import '@/app/globals.css';
@@ -68,11 +69,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       images: ['/images/hero/homepage-2.jpg'],
     },
     robots: {
-      index: true,
-      follow: true,
+      index: allowIndexing,
+      follow: allowIndexing,
       googleBot: {
-        index: true,
-        follow: true,
+        index: allowIndexing,
+        follow: allowIndexing,
         'max-video-preview': -1,
         'max-image-preview': 'large',
         'max-snippet': -1,

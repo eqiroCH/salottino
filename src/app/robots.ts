@@ -1,6 +1,11 @@
 import { MetadataRoute } from 'next';
+import { allowIndexing } from '@/lib/indexing';
 
 export default function robots(): MetadataRoute.Robots {
+  if (!allowIndexing) {
+    // Entwurf/Vorschau: für Suchmaschinen komplett gesperrt
+    return { rules: { userAgent: '*', disallow: '/' } };
+  }
   return {
     rules: {
       userAgent: '*',
@@ -10,4 +15,3 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: 'https://salottino.ch/sitemap.xml',
   };
 }
-
