@@ -19,7 +19,6 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
   const de = locale === 'de';
   const [qty, setQty] = useState<Record<string, number>>({});
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
 
   const selected = useMemo(() => allVariants.filter((v) => (qty[v.id] ?? 0) > 0), [qty]);
@@ -34,8 +33,8 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
   function reserve() {
     const lines = selected.map((v) => `• ${qty[v.id]}× ${label(v)}`).join('\n');
     const message = de
-      ? `Hallo Eva 🎄\n\nIch möchte gerne Panettone für Weihnachten ${panettoneSeason.year} vorbestellen:\n\n${lines}\n\n*Name:* ${name || '-'}\n*Telefon:* ${phone || '-'}${note ? `\n*Bemerkung:* ${note}` : ''}\n\nVielen Dank!`
-      : `Ciao Eva 🎄\n\nVorrei prenotare dei panettoni per Natale ${panettoneSeason.year}:\n\n${lines}\n\n*Nome:* ${name || '-'}\n*Telefono:* ${phone || '-'}${note ? `\n*Nota:* ${note}` : ''}\n\nGrazie mille!`;
+      ? `Hallo Eva 🎄\n\nIch möchte gerne Panettone für Weihnachten ${panettoneSeason.year} vorbestellen:\n\n${lines}\n\n*Name:* ${name || '-'}${note ? `\n*Bemerkung:* ${note}` : ''}\n\nVielen Dank!`
+      : `Ciao Eva 🎄\n\nVorrei prenotare dei panettoni per Natale ${panettoneSeason.year}:\n\n${lines}\n\n*Nome:* ${name || '-'}${note ? `\n*Nota:* ${note}` : ''}\n\nGrazie mille!`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
   }
 
@@ -131,10 +130,6 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
           <label className="block">
             <span className="text-xs uppercase tracking-wider text-muted-foreground">{de ? 'Ihr Name' : 'Nome'}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Max Muster" className={inputCls} />
-          </label>
-          <label className="block">
-            <span className="text-xs uppercase tracking-wider text-muted-foreground">{de ? 'Telefon' : 'Telefono'}</span>
-            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+41 79 ..." className={inputCls} />
           </label>
           <label className="block">
             <span className="text-xs uppercase tracking-wider text-muted-foreground">
