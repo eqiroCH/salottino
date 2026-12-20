@@ -63,6 +63,11 @@ export default async function DatenschutzPage({ params }: { params: Promise<{ lo
         </section>
 
         <section>
+          <h2 className="text-2xl font-semibold text-foreground mb-4">{t('preorderTitle')}</h2>
+          <p>{t('preorderText')}</p>
+        </section>
+
+        <section>
           <h2 className="text-2xl font-semibold text-foreground mb-4">{t('rightsTitle')}</h2>
           <p>{t('rightsText')}</p>
         </section>

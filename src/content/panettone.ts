@@ -5,6 +5,21 @@
 
 export const WHATSAPP_NUMBER = '41793745427';
 
+/**
+ * Adresse der Google-Tabelle (Apps-Script-Web-App, endet auf /exec).
+ * Leer lassen = es wird nichts mitgeschrieben, die Seite funktioniert trotzdem.
+ * Einrichtung: siehe tools/panettone-tabelle/ANLEITUNG.md
+ */
+export const ORDER_SHEET_URL = '';
+
+/** Kurze Bestellnummer wie "P-7KQ4" (ohne verwechselbare Zeichen wie 0/O, 1/I) */
+export function newOrderId() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let id = '';
+  for (let i = 0; i < 4; i++) id += chars[Math.floor(Math.random() * chars.length)];
+  return `P-${id}`;
+}
+
 export const panettoneSeason = {
   /** Panettone-Hinweis auf der Startseite und im Menü anzeigen */
   active: true,

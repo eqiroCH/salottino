@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Minus, Plus } from 'lucide-react';
-import { allVariants, panettoneBrands, panettoneSeason, WHATSAPP_NUMBER } from '@/content/panettone';
+import { allVariants, newOrderId, ORDER_SHEET_URL, panettoneBrands, panettoneSeason, WHATSAPP_NUMBER } from '@/content/panettone';
 import PanettoneIllustration from './PanettoneIllustration';
 import { cn } from '@/lib/utils';
 
@@ -20,6 +20,15 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
   const [qty, setQty] = useState<Record<string, number>>({});
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
+  // Evas Modus: salottino.ch/de/panettone?erfassen → nur in die Liste, kein WhatsApp
+  const [evaMode, setEvaMode] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState(false);
+
+  useEffect(() => {
+    setEvaMode(new URLSearchParams(window.location.search).has('erfassen'));
+  }, []);
 
   const selected = useMemo(() => allVariants.filter((v) => (qty[v.id] ?? 0) > 0), [qty]);
   const total = selected.reduce((n, v) => n + qty[v.id], 0);
@@ -30,12 +39,46 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
   const label = (v: (typeof allVariants)[number]) =>
     `${v.brand} – ${de ? v.name.de : v.name.it}`;
 
+  /** Schreibt die Bestellung in Evas Google-Tabelle (falls eingerichtet) */
+  function saveToSheet(id: string, source: 'Website' | 'Eva') {
+    if (!ORDER_SHEET_URL) return Promise.resolve(false);
+    const items = Object.fromEntries(selected.map((v) => [v.id, qty[v.id]]));
+    // text/plain = "einfache" Anfrage, die Google Apps Script ohne CORS-Probleme annimmt
+    return fetch(ORDER_SHEET_URL, {
+      method: 'POST',
+      keepalive: true,
+      body: JSON.stringify({ id, quelle: source, name, bemerkung: note, items, sprache: locale }),
+    })
+      .then((res) => res.json())
+      .then((data) => Boolean(data?.ok))
+      .catch(() => false);
+  }
+
   function reserve() {
+    const id = newOrderId();
     const lines = selected.map((v) => `• ${qty[v.id]}× ${label(v)}`).join('\n');
     const message = de
-      ? `Hallo Eva 🎄\n\nIch möchte gerne Panettone für Weihnachten ${panettoneSeason.year} vorbestellen:\n\n${lines}\n\n*Name:* ${name || '-'}${note ? `\n*Bemerkung:* ${note}` : ''}\n\nVielen Dank!`
-      : `Ciao Eva 🎄\n\nVorrei prenotare dei panettoni per Natale ${panettoneSeason.year}:\n\n${lines}\n\n*Nome:* ${name || '-'}${note ? `\n*Nota:* ${note}` : ''}\n\nGrazie mille!`;
+      ? `Hallo Eva 🎄\n\nIch möchte gerne Panettone für Weihnachten ${panettoneSeason.year} vorbestellen:\n\n${lines}\n\n*Name:* ${name || '-'}${note ? `\n*Bemerkung:* ${note}` : ''}\n*Bestellnr.:* ${id}\n\nVielen Dank!`
+      : `Ciao Eva 🎄\n\nVorrei prenotare dei panettoni per Natale ${panettoneSeason.year}:\n\n${lines}\n\n*Nome:* ${name || '-'}${note ? `\n*Nota:* ${note}` : ''}\n*N. ordine:* ${id}\n\nGrazie mille!`;
+    // WhatsApp zuerst öffnen (sonst blockiert der Browser das Fenster), dann still mitschreiben
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+    saveToSheet(id, 'Website');
+  }
+
+  async function saveAsEva() {
+    setSaving(true);
+    setSaveError(false);
+    const id = newOrderId();
+    const ok = await saveToSheet(id, 'Eva');
+    setSaving(false);
+    if (ok) {
+      setSaved(id);
+      setQty({});
+      setName('');
+      setNote('');
+    } else {
+      setSaveError(true);
+    }
   }
 
   const inputCls =
@@ -110,7 +153,15 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
 
       {/* Zusammenfassung */}
       <aside className="lg:sticky lg:top-28 bg-white border border-border/60 p-5 md:p-8">
-        <h3 className="font-display text-2xl text-primary mb-4">{de ? 'Ihre Vorbestellung' : 'La sua prenotazione'}</h3>
+        <h3 className="font-display text-2xl text-primary mb-4">
+          {evaMode ? (de ? 'Bestellung erfassen' : 'Registra ordine') : de ? 'Ihre Vorbestellung' : 'La sua prenotazione'}
+        </h3>
+
+        {evaMode && saved && (
+          <p className="text-sm bg-green-50 border border-green-200 text-green-800 px-3 py-2 rounded-md mb-4">
+            ✓ {saved} {de ? 'ist in der Liste eingetragen.' : 'è stato aggiunto alla lista.'}
+          </p>
+        )}
 
         {selected.length === 0 ? (
           <p className="text-sm text-muted-foreground mb-6">
@@ -145,6 +196,31 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
           </label>
         </div>
 
+        {evaMode ? (
+          <>
+            <button
+              type="button"
+              onClick={saveAsEva}
+              disabled={total === 0 || saving}
+              className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed text-white px-6 py-3.5 font-medium rounded-lg transition-all"
+            >
+              {saving ? (de ? 'Wird eingetragen …' : 'Salvataggio …') : de ? 'In die Liste eintragen' : 'Aggiungi alla lista'}
+            </button>
+            {saveError && (
+              <p className="text-sm text-red-700 mt-3">
+                {ORDER_SHEET_URL
+                  ? de ? 'Hat nicht geklappt. Bitte Internet prüfen und nochmals versuchen.' : 'Non è riuscito. Controlla la connessione e riprova.'
+                  : de ? 'Die Google-Tabelle ist noch nicht verbunden.' : 'La tabella Google non è ancora collegata.'}
+              </p>
+            )}
+            <p className="text-xs text-muted-foreground mt-4 leading-relaxed">
+              {de
+                ? 'Nur für Eva: Bestellungen aus dem Laden oder von WhatsApp direkt in die Liste eintragen. Es öffnet sich kein WhatsApp.'
+                : 'Solo per Eva: aggiungi alla lista gli ordini ricevuti in negozio o su WhatsApp. WhatsApp non si apre.'}
+            </p>
+          </>
+        ) : (
+        <>
         <button
           type="button"
           onClick={reserve}
@@ -160,6 +236,8 @@ export default function PanettoneReservation({ locale }: { locale: string }) {
             ? `Vorbestellung bis ${panettoneSeason.deadline.de}. Eva meldet sich persönlich per WhatsApp.`
             : `Prenotazioni fino a ${panettoneSeason.deadline.it}. Eva la contatterà personalmente su WhatsApp.`}
         </p>
+        </>
+        )}
       </aside>
     </div>
   );

@@ -140,6 +140,8 @@
     "analyticsText5": "I dati inviati e collegati ai cookie vengono automaticamente cancellati dopo 50 mesi.",
     "analyticsOptOut": "La raccolta da parte di Google Analytics può essere impedita. Il plugin del browser corrispondente può essere scaricato al seguente link:",
     "moreInfo": "Ulteriori informazioni sull'utilizzo dei dati da parte di Google sono disponibili qui:",
+    "preorderTitle": "Prenotazione panettone",
+    "preorderText": "Se prenotate un panettone tramite il nostro sito, il vostro nome, i prodotti scelti, la vostra nota e un numero d’ordine vengono salvati in una tabella Google (Google Ireland Ltd.) per poter gestire la prenotazione. La comunicazione avviene poi tramite WhatsApp. I dati vengono cancellati alla fine della stagione e non vengono trasmessi a terzi.",
     "contactFormTitle": "Modulo di contatto",
     "contactFormText": "Se ci inviate richieste tramite il modulo di contatto, i vostri dati dal modulo di richiesta, compresi i dati di contatto che avete fornito, saranno memorizzati da noi ai fini dell'elaborazione della richiesta e in caso di domande di follow-up.",
     "rightsTitle": "I vostri diritti",
