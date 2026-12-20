@@ -76,6 +76,8 @@ function doGet() {
 /** EINMAL ausführen: richtet die Tabelle ein. */
 function einrichten() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  // Schweiz: Komma als Trennzeichen in Formeln (bei it_IT/de_DE wäre es ";" → #ERROR!)
+  ss.setSpreadsheetLocale('de_CH');
 
   // ── Blatt "Ordini" ──
   let ordini = ss.getSheetByName(BLATT_ORDINI);
