@@ -76,7 +76,6 @@ function doGet() {
 /** EINMAL ausführen: richtet die Tabelle ein. */
 function einrichten() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  ss.setSpreadsheetLocale('it_IT');
 
   // ── Blatt "Ordini" ──
   let ordini = ss.getSheetByName(BLATT_ORDINI);
@@ -113,10 +112,11 @@ function einrichten() {
   const area = ordini.getRange(2, 1, 999, header.length);
   ordini.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule()
-      .whenFormulaSatisfied('=$' + conf + '2=TRUE').setBackground('#E3F4E1')
+      .whenFormulaSatisfied('=$' + conf + '2').setBackground('#E3F4E1')
       .setRanges([area]).build(),
+    // (keine Trennzeichen in diesen Formeln → funktioniert in jeder Spracheinstellung)
     SpreadsheetApp.newConditionalFormatRule()
-      .whenFormulaSatisfied('=AND($A2<>"",$' + conf + '2=FALSE)').setBackground('#FFF4CC')
+      .whenFormulaSatisfied('=$A2<>""').setBackground('#FFF4CC')
       .setRanges([area]).build(),
   ]);
 
@@ -131,21 +131,29 @@ function einrichten() {
   rie.getRange('A3:C3').setValues([['Gusto', 'Confermati', 'Richiesti']])
     .setFontWeight('bold').setBackground('#552E0B').setFontColor('#FFFFFF');
 
-  const rows = SORTEN.map(function (s, i) {
+  // Formeln IMMER mit setFormulas setzen: dort gilt englische Schreibweise mit Kommas,
+  // unabhängig von der Spracheinstellung der Tabelle (setValues würde sie lokal lesen).
+  const nomi = SORTEN.map(function (s) { return [s[1]]; });
+  const formule = SORTEN.map(function (s, i) {
     const c = colonna(COL_SORTE_START + i);
     const col = 'Ordini!' + c + '2:' + c;
-    return [s[1], '=SUMIFS(' + col + ',' + confCol + ',TRUE)', '=SUM(' + col + ')'];
+    return ['=SUMIFS(' + col + ',' + confCol + ',TRUE)', '=SUM(' + col + ')'];
   });
-  rie.getRange(4, 1, rows.length, 3).setValues(rows);
+  rie.getRange(4, 1, nomi.length, 1).setValues(nomi);
+  rie.getRange(4, 2, formule.length, 2).setFormulas(formule);
+  const rows = nomi;
 
   const totRow = 4 + rows.length;
-  rie.getRange(totRow, 1, 1, 3).setValues([[
-    'TOTALE', '=SUM(B4:B' + (totRow - 1) + ')', '=SUM(C4:C' + (totRow - 1) + ')',
-  ]]).setFontWeight('bold').setBorder(true, null, null, null, null, null);
+  rie.getRange(totRow, 1).setValue('TOTALE');
+  rie.getRange(totRow, 2, 1, 2).setFormulas([[
+    '=SUM(B4:B' + (totRow - 1) + ')', '=SUM(C4:C' + (totRow - 1) + ')',
+  ]]);
+  rie.getRange(totRow, 1, 1, 3).setFontWeight('bold').setBorder(true, null, null, null, null, null);
 
-  rie.getRange(totRow + 2, 1, 2, 2).setValues([
-    ['Ordini da confermare', '=COUNTIFS(Ordini!A2:A,"<>",' + confCol + ',FALSE)'],
-    ['Ordini totali', '=COUNTA(Ordini!A2:A)'],
+  rie.getRange(totRow + 2, 1, 2, 1).setValues([['Ordini da confermare'], ['Ordini totali']]);
+  rie.getRange(totRow + 2, 2, 2, 1).setFormulas([
+    ['=COUNTIFS(Ordini!A2:A,"<>",' + confCol + ',FALSE)'],
+    ['=COUNTA(Ordini!A2:A)'],
   ]);
   rie.getRange(totRow + 2, 1, 1, 2).setFontColor('#B26B00').setFontWeight('bold');
 

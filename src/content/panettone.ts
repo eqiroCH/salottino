@@ -10,7 +10,8 @@ export const WHATSAPP_NUMBER = '41793745427';
  * Leer lassen = es wird nichts mitgeschrieben, die Seite funktioniert trotzdem.
  * Einrichtung: siehe tools/panettone-tabelle/ANLEITUNG.md
  */
-export const ORDER_SHEET_URL = '';
+export const ORDER_SHEET_URL =
+  'https://script.google.com/macros/s/AKfycbx8-i4yp6fmzI8zDxU3mTCl_8iOGMn3MO8ziRceZJKuF6u3-JzMVXHhjEOq43a6E1cR/exec';
 
 /** Kurze Bestellnummer wie "P-7KQ4" (ohne verwechselbare Zeichen wie 0/O, 1/I) */
 export function newOrderId() {
