@@ -22,6 +22,7 @@ Zuerst zum Testen mit dem eigenen Google-Konto, später mit Evas bzw. dem Salott
 4. Oben in der Funktionsauswahl **einrichten** wählen → **Ausführen**
    - Google fragt nach Berechtigungen → Konto wählen
    - Meldung «Google hat diese App nicht überprüft» → **Erweitert** → **Weiter zu … (unsicher)** → **Zulassen**
+   - Das Skript stellt die Tabelle auf Gebietsschema **Schweiz (de_CH)**, sonst zeigen die Formeln `#ERROR!`. Nicht auf Italienisch umstellen.
      (das ist normal, es ist unser eigenes Skript)
 5. Zurück in der Tabelle: Es gibt jetzt die Blätter **Riepilogo** und **Ordini**.
 6. Im Apps-Script-Editor oben rechts **Bereitstellen → Neue Bereitstellung**
